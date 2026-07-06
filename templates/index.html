@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>AI Resume Screening</title>
+
+    <link rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>AI Resume Screening using NLP</h1>
+
+        <form action="/predict" method="POST" enctype="multipart/form-data">
+
+            <input type="file"
+                name="resume"
+                accept=".pdf"
+                required>
+
+            <br><br>
+
+            <button type="submit">
+
+                Predict Category
+
+            </button>
+
+        </form>
+
+        {% if prediction %}
+
+        <h2>
+
+            Predicted Category
+
+        </h2>
+
+        <h3>
+
+            {{ prediction }}
+
+        </h3>
+
+        {% endif %}
+
+    </div>
+
+</body>
+
+</html>
