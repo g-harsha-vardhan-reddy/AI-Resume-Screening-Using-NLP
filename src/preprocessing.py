@@ -1,65 +1,83 @@
+
 import pandas as pd
 import re
+import nltk
+
 from nltk.corpus import stopwords
 from nltk.tokenize import word_tokenize
 from nltk.stem import WordNetLemmatizer
 
-# Load stop words and lemmatizer
+
+# Download the required NLTK resources.
+# These are needed for tokenization, stopwords and lemmatization.
+for resource in ["stopwords", "punkt", "punkt_tab", "wordnet", "omw-1.4"]:
+    nltk.download(resource, quiet=True)
+
+
+# Load English stopwords.
 stop_words = set(stopwords.words("english"))
+
+# Initialize the WordNet lemmatizer.
 lemmatizer = WordNetLemmatizer()
 
-# ==================================================
-# 1. CLEANING FUNCTION (Matches predict.py perfectly)
-# ==================================================
+
+# Define one reusable text-cleaning function.
 def clean_text(text):
+
+    # Return an empty string for missing input.
     if pd.isna(text):
         return ""
 
-    # Convert to lowercase
+    # Convert the input into lowercase text.
     text = str(text).lower()
 
-    # Remove URLs
-    text = re.sub(r'http\S+|www\S+|https\S+', '', text)
+    # Remove URLs and website links.
+    text = re.sub(r"http\S+|www\S+", "", text)
 
-    # Remove punctuation and special characters
-    text = re.sub(r'[^\w\s]', ' ', text)
+    # Remove punctuation and special characters.
+    text = re.sub(r"[^\w\s]", " ", text)
 
-    # Remove numbers
-    text = re.sub(r'\d+', '', text)
+    # Remove numerical digits.
+    text = re.sub(r"\d+", "", text)
 
-    # Remove extra spaces
-    text = re.sub(r'\s+', ' ', text).strip()
+    # Remove extra spaces.
+    text = re.sub(r"\s+", " ", text).strip()
 
-    # Tokenization
+    # Tokenize the text into individual words.
     words = word_tokenize(text)
 
-    # Stop words + Lemmatization (CRITICAL: Removed pos="v" to save technical nouns)
+    # Remove stopwords and short words, then lemmatize.
     words = [
         lemmatizer.lemmatize(word)
         for word in words
         if word not in stop_words and len(word) > 2
     ]
 
+    # Join the processed words into a single string.
     return " ".join(words)
 
 
-# ==================================================
-# 2. LOAD & PROCESS DATASET
-# ==================================================
-print("Loading dataset...")
+# Load the original resume dataset.
 df = pd.read_csv("data/UpdatedResumeDataSet.csv")
 
-# Kaggle's 'UpdatedResumeDataSet.csv' usually uses the column name 'Resume'
-# This check ensures it handles either 'Resume' or 'Resume_str' without crashing
+# Select the correct resume text column.
 target_col = "Resume_str" if "Resume_str" in df.columns else "Resume"
 
-print(f"Preprocessing text from column: '{target_col}'...")
+# Generate cleaned resume text.
 df["Clean_Resume"] = df[target_col].apply(clean_text)
 
-# Display sample results
-print("\n=== Sample Preprocessing Results ===")
-print(df[[target_col, "Clean_Resume"]].head())
+# Remove records with missing categories.
+df = df.dropna(subset=["Category"])
 
-# Save cleaned dataset
+# Remove records with empty cleaned resume text.
+df = df[df["Clean_Resume"].str.strip() != ""]
+
+# Save the processed dataset.
 df.to_csv("data/cleaned_resume_dataset.csv", index=False)
-print("\n✅ Cleaned dataset saved successfully to 'data/cleaned_resume_dataset.csv'!")
+
+# Display the final dataset information.
+print("Preprocessing completed successfully!")
+print("Final dataset shape:", df.shape)
+print("Total categories:", df["Category"].nunique())
+print("Missing cleaned resumes:", df["Clean_Resume"].isna().sum())
+print("Empty cleaned resumes:", (df["Clean_Resume"].str.strip() == "").sum())

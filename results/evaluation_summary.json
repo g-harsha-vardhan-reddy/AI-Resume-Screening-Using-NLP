@@ -1,0 +1,10 @@
+{
+    "selected_model": "Random Forest",
+    "validation_macro_f1": 0.6587113276921773,
+    "test_accuracy": 0.7665995975855131,
+    "test_weighted_precision": 0.7856091893535779,
+    "test_weighted_recall": 0.7665995975855131,
+    "test_macro_f1": 0.7439637191868451,
+    "total_categories": 24,
+    "total_features": 6000
+}

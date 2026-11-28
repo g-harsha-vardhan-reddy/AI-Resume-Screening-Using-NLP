@@ -1,6 +1,13 @@
-venv/
-__pycache__/
-*.pyc
+@"
 
-resumes/
-.DS_Store
+# Local datasets and test files
+data/cleaned_resume_dataset.csv
+corepted.txt.txt
+empty_resume.txt.txt
+test_resume.txt.txt
+
+# Agensi files
+agensi_resume_screening_skill/
+agensi_skill_test/
+ai_resume_screening_skill.zip
+"@ | Add-Content .gitignore

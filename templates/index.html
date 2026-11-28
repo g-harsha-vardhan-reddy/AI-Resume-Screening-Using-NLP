@@ -1,55 +1,189 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
+    <!-- Define the character encoding. -->
+    <meta charset="UTF-8">
 
+    <!-- Make the page responsive on different screen sizes. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Set the browser tab title. -->
     <title>AI Resume Screening</title>
 
+    <!-- Connect the external CSS stylesheet. -->
     <link rel="stylesheet"
-        href="{{ url_for('static', filename='style.css') }}">
-
+          href="{{ url_for('static', filename='style.css') }}">
 </head>
 
 <body>
 
+    <!-- Main application container. -->
     <div class="container">
 
-        <h1>AI Resume Screening using NLP</h1>
+        <!-- Application heading. -->
+        <header>
+            <div class="logo">AI</div>
+            <h1>AI Resume Screening</h1>
+            <p class="subtitle">
+                Intelligent resume classification using Natural Language Processing
+            </p>
+        </header>
 
-        <form action="/predict" method="POST" enctype="multipart/form-data">
+        <!-- Resume upload section. -->
+        <section class="upload-section">
 
-            <input type="file"
-                name="resume"
-                accept=".pdf"
-                required>
+            <h2>Upload Your Resume</h2>
 
-            <br><br>
+            <p class="description">
+                Upload your resume in PDF format to predict its job category.
+            </p>
 
-            <button type="submit">
+            <!-- Send the selected PDF to the Flask prediction route. -->
+            <form action="{{ url_for('predict') }}"
+                  method="POST"
+                  enctype="multipart/form-data">
 
-                Predict Category
+                <!-- Resume file selection. -->
+                <div class="file-input-wrapper">
+                    <input type="file"
+                           id="resume"
+                           name="resume"
+                           accept=".pdf,application/pdf"
+                           required>
+                </div>
 
-            </button>
+                <!-- Display the selected filename. -->
+                <p id="file-name" class="file-name">
+                    No file selected
+                </p>
 
-        </form>
+                <!-- Submit the resume for prediction. -->
+                <button type="submit" class="predict-button">
+                    Predict Resume Category
+                </button>
 
-        {% if prediction %}
+            </form>
 
-        <h2>
+            <!-- Display the supported file information. -->
+            <p class="file-info">
+                Supported format: PDF | Maximum size: 10 MB
+            </p>
 
-            Predicted Category
+        </section>
 
-        </h2>
+        <!-- Display an error when Flask returns one. -->
+        {% if error %}
 
-        <h3>
-
-            {{ prediction }}
-
-        </h3>
+        <section class="error-message">
+            <h3>Unable to Process Resume</h3>
+            <p>{{ error }}</p>
+        </section>
 
         {% endif %}
 
+        <!-- Display prediction results when available. -->
+        {% if prediction %}
+
+        <section class="results-section">
+
+            <h2>Resume Analysis Results</h2>
+
+            <!-- Display the uploaded filename. -->
+            {% if filename %}
+            <p class="result-filename">
+                File: {{ filename }}
+            </p>
+            {% endif %}
+
+            <!-- Display the main predicted category. -->
+            <div class="main-result">
+
+                <p class="result-label">
+                    Predicted Job Category
+                </p>
+
+                <h3>{{ prediction }}</h3>
+
+            </div>
+
+            <!-- Display the top three predicted categories. -->
+            <div class="top-predictions">
+
+                <h3>Top 3 Predictions</h3>
+
+                {% for item in top_predictions %}
+
+                <div class="prediction-item">
+
+                    <!-- Display the category name and confidence. -->
+                    <div class="prediction-header">
+
+                        <span>{{ loop.index }}. {{ item.category }}</span>
+
+                        <strong>{{ "%.2f"|format(item.confidence) }}%</strong>
+
+                    </div>
+
+                    <!-- Display the confidence percentage visually. -->
+                    <div class="progress-bar">
+
+                        <div class="progress-fill"
+                             style="width: {{ item.confidence }}%;">
+                        </div>
+
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+            <!-- Explain what the confidence score represents. -->
+            <p class="disclaimer">
+                Confidence percentages represent the model's predicted
+                class probabilities and are not guaranteed accuracy scores.
+            </p>
+
+        </section>
+
+        {% endif %}
+
+        <!-- Application footer. -->
+        <footer>
+            <p>AI Resume Screening System | Python + Flask + NLP + Machine Learning</p>
+        </footer>
+
     </div>
+
+    <!-- Display the selected filename before submission. -->
+    <script>
+        // Get the resume input element.
+        const resumeInput = document.getElementById("resume");
+
+        // Get the filename display element.
+        const fileNameDisplay = document.getElementById("file-name");
+
+        // Listen for changes when the user selects a file.
+        resumeInput.addEventListener("change", function () {
+
+            // Check whether a file has been selected.
+            if (this.files.length > 0) {
+
+                // Display the selected filename.
+                fileNameDisplay.textContent = this.files[0].name;
+
+            } else {
+
+                // Display the default message.
+                fileNameDisplay.textContent = "No file selected";
+
+            }
+
+        });
+    </script>
 
 </body>
 
